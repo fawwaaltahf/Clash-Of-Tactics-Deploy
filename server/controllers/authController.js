@@ -19,7 +19,9 @@ class AuthController {
   static async login(req, res, next) {
     try {
       const { email, password } = req.body;
-      if (!email || !password) throw { name: 'BadRequest', message: 'Email and password are required' };
+      if (!email ) throw { name: 'Email'};
+      if (!password ) throw { name: 'Password'};
+      
 
       const user = await User.findOne({ where: { email } });
       if (!user || !compare(password, user.password)) throw { name: 'LoginError' };

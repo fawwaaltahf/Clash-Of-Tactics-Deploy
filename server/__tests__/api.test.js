@@ -96,7 +96,12 @@ describe('authentication endpoints', () => {
 
 describe('third party endpoints', () => {
   test('GET /coc/player/:tag returns player data with authentication', async () => {
-    const player = { tag: '#ABC', name: 'Player', townHallLevel: 15, expLevel: 200, trophies: 5000, heroes: [], troops: [], spells: [], heroEquipment: [] };
+    const player = {
+      tag: '#ABC', name: 'Player', townHallLevel: 15, expLevel: 200, trophies: 5000,
+      heroes: [{ name: 'Dragon Duke', level: 1 }], troops: [], spells: [],
+      heroEquipment: [{ name: 'Fire Heart', level: 1 }, { name: 'Flame Blower', level: 1 }],
+      pets: [{ name: 'Phoenix', level: 1 }]
+    };
     axios.get.mockResolvedValue({ data: player });
     const response = await request(app).get('/coc/player/%23ABC').set('Authorization', `Bearer ${token()}`);
     expect(response.status).toBe(200);
@@ -119,6 +124,7 @@ describe('third party endpoints', () => {
     const response = await request(app).post('/ai/recommend').set('Authorization', `Bearer ${token()}`).send({ townHall: 15, heroes: [], troops: [], spells: [], heroEquipment: [], mode: 'war', baseType: 'ring' });
     expect(response.status).toBe(200);
     expect(response.body.title).toBe('Air Combo');
+    expect(mockGenerateContent.mock.calls[0][0].contents).toContain('Dragon Duke');
 
     generateContent.mockResolvedValueOnce({ text: 'not json' });
     const invalid = await request(app).post('/ai/recommend').set('Authorization', `Bearer ${token()}`).send({});
@@ -164,9 +170,9 @@ describe('combo endpoints', () => {
 
   test('POST /combos creates combo for signed in user', async () => {
     Combo.create.mockImplementation(async (values) => combo(values));
-    const response = await request(app).post('/combos').set('Authorization', `Bearer ${token()}`).send({ title: 'Combo A', townHall: 15, mode: 'war', baseType: 'ring', army: [], spells: [], heroSetup: [], steps: [] });
+    const response = await request(app).post('/combos').set('Authorization', `Bearer ${token()}`).send({ title: 'Combo A', townHall: 15, mode: 'war', baseType: 'ring', army: [], spells: [], steps: [] });
     expect(response.status).toBe(201);
-    expect(Combo.create).toHaveBeenCalledWith(expect.objectContaining({ UserId: 1, title: 'Combo A' }));
+    expect(Combo.create).toHaveBeenCalledWith(expect.objectContaining({ UserId: 1, title: 'Combo A', heroSetup: [] }));
   });
 
   test('POST /combos handles database failure', async () => {
@@ -180,7 +186,7 @@ describe('combo endpoints', () => {
     Combo.findByPk.mockResolvedValueOnce(item);
     const success = await request(app).patch('/combos/7').set('Authorization', `Bearer ${token()}`).send({ title: 'Updated' });
     expect(success.status).toBe(200);
-    expect(item.update).toHaveBeenCalled();
+    expect(item.update).toHaveBeenCalledWith(expect.objectContaining({ title: 'Updated', heroSetup: [] }));
     Combo.findByPk.mockResolvedValueOnce(null);
     const missing = await request(app).patch('/combos/8').set('Authorization', `Bearer ${token()}`).send({});
     expect(missing.status).toBe(404);

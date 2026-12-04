@@ -26,7 +26,8 @@ class ComboController {
 
   static async create(req, res, next) {
     try {
-      const { title, townHall, mode, baseType, army, spells, heroSetup, steps } = req.body;
+      const { title, townHall, mode, baseType, army, spells, steps } = req.body;
+      const heroSetup = Array.isArray(req.body.heroSetup) ? req.body.heroSetup : [];
       const combo = await Combo.create({
         UserId: req.user.id, title, townHall, mode, baseType, army, spells, heroSetup, steps
       });
@@ -38,7 +39,8 @@ class ComboController {
 
   static async update(req, res, next) {
     try {
-      const { title, townHall, mode, baseType, army, spells, heroSetup, steps } = req.body;
+      const { title, townHall, mode, baseType, army, spells, steps } = req.body;
+      const heroSetup = req.body.heroSetup == null ? req.combo.heroSetup || [] : req.body.heroSetup;
       await req.combo.update({ title, townHall, mode, baseType, army, spells, heroSetup, steps });
       res.status(200).json(req.combo);
     } catch (error) {

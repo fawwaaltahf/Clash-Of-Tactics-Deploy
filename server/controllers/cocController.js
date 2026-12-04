@@ -14,10 +14,11 @@ class CocController {
         townHallLevel: player.townHallLevel,
         expLevel: player.expLevel,
         trophies: player.trophies,
-        heroes: player.heroes,
-        troops: player.troops,
-        spells: player.spells,
-        heroEquipment: player.heroEquipment
+        heroes: player.heroes || [],
+        troops: player.troops || [],
+        spells: player.spells || [],
+        heroEquipment: player.heroEquipment || [],
+        pets: player.pets || []
       });
     } catch (error) {
       if (error.response && error.response.status === 404) error.name = 'NotFound';
