@@ -1,6 +1,6 @@
 ﻿import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import api from '../api/axios'
+import { apiRequests } from '../api/axios'
 import Toastify from 'toastify-js'
 
 function RegisterPage() {
@@ -19,7 +19,7 @@ function RegisterPage() {
     setIsLoading(true)
 
     try {
-      await api.post('/register', {
+      await apiRequests.register({
         username: form.username,
         email: form.email,
         password: form.password,

@@ -11,4 +11,19 @@ api.interceptors.request.use((config) => {
   return config
 })
 
+const apiRequests = {
+  register: async (data) => await api.post('/register', data),
+  login: async (data) => await api.post('/login', data),
+  googleLogin: async (data) => await api.post('/google-login', data),
+  getPlayer: async (tag) => await api.get(`/coc/player/${tag}`),
+  recommend: async (data) => await api.post('/ai/recommend', data),
+  getCombos: async () => await api.get('/combos'),
+  getComboById: async (id) => await api.get(`/combos/${id}`),
+  createCombo: async (data) => await api.post('/combos', data),
+  updateCombo: async (id, data) => await api.patch(`/combos/${id}`, data),
+  deleteCombo: async (id) => await api.delete(`/combos/${id}`),
+}
+
+export { apiRequests }
+
 export default api

@@ -1,7 +1,7 @@
 ﻿import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import Toastify from 'toastify-js'
-import api from '../api/axios'
+import { apiRequests } from '../api/axios'
 import useComboStore from '../stores/useComboStore'
 
 function EditComboPage() {
@@ -109,7 +109,7 @@ function EditComboPage() {
 
     setIsSaving(true)
     try {
-      await api.patch(`/combos/${id}`, {
+      await apiRequests.updateCombo(id, {
         title,
         townHall: Number(townHall),
         mode,

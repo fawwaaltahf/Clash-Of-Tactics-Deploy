@@ -1,5 +1,5 @@
 ﻿import { useState } from 'react'
-import api from '../api/axios'
+import { apiRequests } from '../api/axios'
 import Toastify from 'toastify-js'
 import { useNavigate } from 'react-router'
 
@@ -54,7 +54,7 @@ function HomePage() {
 
     try {
       const encodedTag = encodeURIComponent(playerTag.trim())
-      const playerRes = await api.get(`/coc/player/${encodedTag}`)
+      const playerRes = await apiRequests.getPlayer(encodedTag)
       const playerData = playerRes.data
 
       const filteredHeroes = (playerData.heroes || []).filter((hero) =>
@@ -68,7 +68,7 @@ function HomePage() {
 
       stage = 'AI'
       const pets = Array.isArray(playerData.pets) ? playerData.pets : []
-      const comboRes = await api.post('/ai/recommend', {
+      const comboRes = await apiRequests.recommend({
         playerTownHall: Number(playerData.townHallLevel) || Number(townHall),
         townHall: Number(townHall),
         attackType,
@@ -135,7 +135,7 @@ function HomePage() {
 
     setIsSaving(true)
     try {
-      const response = await api.post('/combos', {
+      const response = await apiRequests.createCombo({
         title: combo.title,
         townHall: combo.townHall,
         mode: combo.mode,

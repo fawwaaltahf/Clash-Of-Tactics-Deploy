@@ -1,7 +1,7 @@
 ﻿import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import Toastify from 'toastify-js'
-import api from '../api/axios'
+import { apiRequests } from '../api/axios'
 import useComboStore from '../stores/useComboStore'
 
 function showToast(text, isSuccess = false) {
@@ -45,7 +45,7 @@ function ComboDetailPage() {
     if (isDeleting) return
     setIsDeleting(true)
     try {
-      await api.delete(`/combos/${id}`)
+      await apiRequests.deleteCombo(id)
       showToast('Combo berhasil dihapus.', true)
       navigate('/my-combos')
     } catch (requestError) {

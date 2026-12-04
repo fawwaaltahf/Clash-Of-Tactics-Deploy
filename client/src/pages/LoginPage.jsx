@@ -1,7 +1,7 @@
 ﻿import { useState } from 'react'
 import { GoogleLogin } from '@react-oauth/google'
 import { Link, useNavigate } from 'react-router'
-import api from '../api/axios'
+import { apiRequests } from '../api/axios'
 import Toastify from 'toastify-js'
 
 
@@ -14,7 +14,7 @@ function LoginPage() {
     event.preventDefault()
     setError('')
     try {
-      const response = await api.post('/login', form)
+      const response = await apiRequests.login(form)
       localStorage.setItem('access_token', response.data.access_token)
       console.log(response)
       Toastify({
@@ -52,7 +52,7 @@ function LoginPage() {
   async function handleGoogleSuccess(credentialResponse) {
     setError('')
     try {
-      const response = await api.post('/google-login', { google_token: credentialResponse.credential })
+      const response = await apiRequests.googleLogin({ google_token: credentialResponse.credential })
       localStorage.setItem('access_token', response.data.access_token)
       Toastify({
         text: 'Success Login',
